@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لافين ستور | Lavin Store - الاشتراكات والبطاقات الرقمية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        cream: { DEFAULT: '#FFF9FA', dark: '#FBEFF2' },
+                        pinky: { light: '#F3C7D5', DEFAULT: '#E899B0', dark: '#D96C8E' },
+                        berry: { light: '#7A3D54', DEFAULT: '#5E2B3E', dark: '#421B2A' }
+                    },
+                    boxShadow: {
+                        soft: '0 8px 30px -10px rgba(94, 43, 62, 0.12)',
+                        hover: '0 14px 36px -12px rgba(217, 108, 142, 0.28)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #FFF9FA; color: #5E2B3E; overflow-x: hidden; }
+        .hero-bg {
+            background: radial-gradient(circle at top right, rgba(232, 153, 176, 0.28), transparent 55%),
+                        radial-gradient(circle at bottom left, rgba(217, 108, 142, 0.16), transparent 50%),
+                        #FFF9FA;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes slideIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+        .drawer-enter { animation: slideIn 0.26s ease-out forwards; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-up { animation: fadeUp 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-pinky-light selection:text-berry">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] hidden items-center gap-2.5 bg-berry text-white px-5 py-3 rounded-2xl shadow-xl border border-pinky-light/30 text-sm font-bold whitespace-nowrap">
+        <svg class="w-4 h-4 text-pinky-light shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        <span id="toast-message">تم بنجاح</span>
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-pinky-light/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+            <button type="button" onclick="switchView('store')" class="flex items-center gap-3 min-w-0 text-right">
+                <div class="store-logo-slot w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F9DDE6] via-[#E899B0] to-[#C85A7F] border border-pinky-light overflow-hidden shadow-soft shrink-0 flex items-center justify-center"></div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-xl font-black text-berry leading-tight truncate">لافين ستور</h1>
+                    <p class="text-[11px] font-bold text-pinky-dark truncate">Lavin Store • ليبيا</p>
+                </div>
+            </button>
+
+            <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" id="nav-store" onclick="switchView('store')" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-black transition-all">المتجر</button>
+                <button type="button" id="nav-orders" onclick="switchView('orders')" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-black transition-all">طلباتي</button>
+                <button type="button" id="nav-account" onclick="switchView('account')" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center gap-1.5">
+                    <span id="header-account-label">حسابي</span>
+                </button>
+                <button type="button" onclick="openSettingsModal()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-white border border-pinky-light text-berry text-xs font-extrabold hover:bg-cream-dark transition-all" title="إعدادات المتجر">
+                    <svg class="w-4 h-4 text-pinky-dark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </button>
+                <button type="button" onclick="openCart()" class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-l from-berry to-pinky-dark text-white text-xs sm:text-sm font-extrabold shadow-soft hover:shadow-hover transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                    <span class="hidden sm:inline">السلة</span>
+                    <span id="cart-count-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-white text-berry text-[11px] font-black">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- VIEW 1: STOREFRONT -->
+    <div id="view-store" class="flex-1">
+        <section class="hero-bg border-b border-pinky-light/40 py-9 sm:py-12 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto text-center">
+                <div class="store-logo-slot w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-4 rounded-3xl bg-gradient-to-br from-[#FBE7EE] via-[#E899B0] to-[#B74F73] p-1 border-2 border-white shadow-hover overflow-hidden flex items-center justify-center"></div>
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-pinky-light/80 text-pinky-dark text-xs font-extrabold shadow-sm mb-3">
+                    <span>تفعيل رسمي ومضمون • تسليم فوري داخل ليبيا</span>
+                </div>
+                <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black text-berry leading-tight mb-3">
+                    كل اشتراكاتك وبطاقاتك الرقمية في <span class="text-pinky-dark">لافين ستور</span>
+                </h2>
+                <p class="text-sm sm:text-base text-berry/75 font-semibold max-w-2xl mx-auto mb-6">
+                    اختر قسمك، أضف باقاتك للسلة، سجل حسابك لتتبع طلباتك، وادفع عبر المدار أو ليبيانا أو المحافظ والبطاقات المحلية.
+                </p>
+                <div class="max-w-xl mx-auto relative">
+                    <input id="search-input" type="text" oninput="renderProducts()" placeholder="ابحث عن Google Play، Canva، Gemini، Claude، Roblox..."
+                        class="w-full pl-5 pr-12 py-3.5 rounded-2xl bg-white border-2 border-pinky-light/70 focus:border-pinky-dark outline-none text-sm font-bold text-berry placeholder:text-berry/40 shadow-soft">
+                    <svg class="w-5 h-5 text-pinky-dark absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+                </div>
+            </div>
+        </section>
+
+        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Horizontal Category Cards -->
+            <section class="mb-8">
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-black text-berry">أقسام المتجر</h3>
+                        <p class="text-xs font-semibold text-berry/65">اضغط على أي قسم لعرض خدماته وباقاته مباشرة</p>
+                    </div>
+                    <span id="total-services-badge" class="px-3 py-1 rounded-full bg-white border border-pinky-light text-berry text-xs font-extrabold shadow-sm">0 خدمة</span>
+                </div>
+                <div id="category-tabs" class="grid grid-flow-col auto-cols-[minmax(190px,1fr)] lg:grid-flow-row lg:grid-cols-6 gap-3 overflow-x-auto hide-scrollbar pb-2"></div>
+            </section>
+
+            <!-- Selected Category Services Panel -->
+            <section id="selected-category-panel" class="bg-white/90 rounded-3xl border border-pinky-light/70 p-5 sm:p-7 shadow-soft scroll-mt-24">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-pinky-light/50">
+                    <div class="flex items-center gap-3.5">
+                        <div id="active-category-icon" class="w-12 h-12 rounded-2xl bg-cream-dark border border-pinky-light text-berry flex items-center justify-center shrink-0"></div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 id="active-category-title" class="text-lg sm:text-2xl font-black text-berry">كل الأقسام</h3>
+                                <span id="active-category-count" class="px-3 py-0.5 rounded-full bg-cream-dark border border-pinky-light text-pinky-dark text-xs font-extrabold">0 باقة</span>
+                            </div>
+                            <p id="active-category-subtitle" class="text-xs sm:text-sm font-semibold text-berry/65 mt-0.5"></p>
+                        </div>
+                    </div>
+                    <button id="show-all-categories-btn" type="button" onclick="setCategory('all')" class="hidden self-start sm:self-center px-4 py-2 rounded-xl bg-cream-dark hover:bg-pinky-light/50 border border-pinky-light text-berry text-xs font-black transition-all">
+                        عرض كل الأقسام
+                    </button>
+                </div>
+
+                <div id="sections-container" class="space-y-8"></div>
+
+                <div id="empty-state" class="hidden text-center py-14 bg-cream rounded-2xl border border-pinky-light/50">
+                    <h4 class="text-lg font-black text-berry mb-1">لم نجد أي باقة مطابقة</h4>
+                    <p class="text-sm text-berry/65 font-semibold mb-4">جرب البحث بكلمة أخرى أو اعرض كل الأقسام.</p>
+                    <button type="button" onclick="resetSearchAndCategory()" class="px-5 py-2.5 rounded-xl bg-berry text-white text-xs font-black hover:bg-pinky-dark">عرض كل الأقسام</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- VIEW 2: ACCOUNT PROFILE (حسابي) -->
+    <div id="view-account" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8">
+        <div id="account-guest-card" class="bg-white rounded-3xl border border-pinky-light/70 p-7 text-center shadow-soft space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-cream-dark text-pinky-dark flex items-center justify-center border border-pinky-light">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            </div>
+            <h2 class="text-2xl font-black text-berry">مرحباً بك في حساب لافين ستور</h2>
+            <p class="text-sm font-semibold text-berry/70 max-w-md mx-auto">لإتمام الدفع، شحن المحفظة، وتتبع طلباتك، يلزم تسجيل الدخول أو إنشاء حساب جديد.</p>
+            <button type="button" onclick="openAuthModal()" class="px-6 py-3 rounded-2xl bg-gradient-to-l from-berry to-pinky-dark text-white text-sm font-black shadow-soft hover:shadow-hover">تسجيل الدخول / إنشاء حساب</button>
+        </div>
+
+        <div id="account-profile-card" class="hidden space-y-5 animate-fade-up">
+            <div class="bg-white rounded-3xl border border-pinky-light/70 p-6 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-cream-dark text-pinky-dark text-xs font-black mb-1">حساب مفعل</span>
+                    <h2 id="profile-name" class="text-2xl font-black text-berry">—</h2>
+                    <p id="profile-phone" dir="ltr" class="text-xs font-bold text-berry/65 text-right">—</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="switchView('orders')" class="px-4 py-2.5 rounded-xl bg-cream-dark border border-pinky-light text-berry text-xs font-black hover:bg-pinky-light/40">طلباتي</button>
+                    <button type="button" onclick="logoutUser()" class="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-black hover:bg-rose-100">تسجيل الخروج</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-white rounded-3xl border border-pinky-light/70 p-6 shadow-soft flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-extrabold text-berry/65 mb-1">المحفظة (Wallet)</p>
+                        <p id="profile-wallet" class="text-3xl font-black text-berry">0.00 د.ل</p>
+                    </div>
+                    <button type="button" onclick="topUpWalletDemo()" class="px-3.5 py-2 rounded-xl bg-berry text-white text-xs font-black hover:bg-pinky-dark">شحن تجريبي +50</button>
+                </div>
+                <div class="bg-white rounded-3xl border border-pinky-light/70 p-6 shadow-soft flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-extrabold text-berry/65 mb-1">إجمالي الطلبات</p>
+                        <p id="profile-orders-count" class="text-3xl font-black text-berry">0</p>
+                    </div>
+                    <button type="button" onclick="switchView('orders')" class="px-3.5 py-2 rounded-xl bg-cream-dark border border-pinky-light text-berry text-xs font-black">عرض السجل</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-pinky-light/70 p-6 shadow-soft space-y-3">
+                <h3 class="text-base font-black text-berry">إعدادات الحساب</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-berry/75 mb-1">الاسم الكامل</label>
+                        <input id="edit-profile-name" type="text" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-pinky-light text-sm font-bold text-berry outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-berry/75 mb-1">رقم الهاتف (+218)</label>
+                        <input id="edit-profile-phone" type="text" dir="ltr" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-pinky-light text-sm font-bold text-berry outline-none text-right">
+                    </div>
+                </div>
+                <button type="button" onclick="saveProfileChanges()" class="px-5 py-2.5 rounded-xl bg-pinky-dark hover:bg-berry text-white text-xs font-black">حفظ بيانات الحساب</button>
+            </div>
+
+            <div class="bg-berry text-white rounded-3xl p-6 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-lg font-black">هل تحتاج إلى مساعدة؟</h3>
+                    <p class="text-xs text-pinky-light font-semibold mt-0.5">فريق الدعم الفني لمتجر لافين ستور جاهز لخدمتك عبر واتساب في أي وقت.</p>
+                </div>
+                <a id="account-support-wa" href="#" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-[#25D366] hover:bg-[#1FB858] text-white text-xs font-black text-center shrink-0">تواصل معنا الآن</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 3: MY ORDERS (طلباتي) -->
+    <div id="view-orders" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h2 class="text-2xl font-black text-berry">طلباتي وتتبّع الشحن</h2>
+                <p class="text-xs font-semibold text-berry/65">تابع حالة طلباتك ورقم المرجع ومطابقة التحويل على المدار 0930122592 أو ليبيانا 0943939678</p>
+            </div>
+            <button type="button" onclick="switchView('store')" class="self-start sm:self-center px-4 py-2 rounded-xl bg-white border border-pinky-light text-berry text-xs font-black hover:bg-cream-dark">متابعة التسوق</button>
+        </div>
+        <div id="orders-list" class="space-y-4"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-berry text-white py-9 px-4 sm:px-6 lg:px-8 mt-12">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-4 text-center sm:text-right">
+                <div class="store-logo-slot w-14 h-14 rounded-2xl bg-gradient-to-br from-[#F9DDE6] via-[#E899B0] to-[#C85A7F] p-0.5 border border-pinky-light/60 overflow-hidden shrink-0 flex items-center justify-center"></div>
+                <div>
+                    <h4 class="text-lg font-black">لافين ستور | Lavin Store</h4>
+                    <p class="text-xs text-pinky-light font-semibold">المدار: 0930122592 • ليبيانا: 0943939678</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <a id="footer-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-pinky-dark text-xs font-bold">واتساب</a>
+                <a id="footer-fb-link" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-pinky-dark text-xs font-bold">فيسبوك</a>
+                <a id="footer-tt-link" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-pinky-dark text-xs font-bold">تيك توك</a>
+                <button type="button" onclick="openSettingsModal()" class="px-4 py-2 rounded-xl bg-pinky-dark hover:bg-pinky text-white text-xs font-extrabold">إعدادات المتجر</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- CART & MULTI-METHOD CHECKOUT DRAWER -->
+    <div id="cart-overlay" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-berry-dark/45 backdrop-blur-sm" onclick="closeCart()"></div>
+        <aside class="absolute top-0 left-0 h-full w-full max-w-lg bg-cream shadow-2xl flex flex-col drawer-enter border-r border-pinky-light/60">
+            <div class="p-4 sm:p-5 bg-white border-b border-pinky-light/50 flex items-center justify-between">
+                <div>
+                    <h3 id="cart-drawer-title" class="text-base font-black text-berry">سلة المشتريات</h3>
+                    <p id="cart-subtitle" class="text-[11px] font-bold text-berry/60">0 عناصر مضافة</p>
+                </div>
+                <button type="button" onclick="closeCart()" class="w-9 h-9 rounded-xl bg-cream-dark text-berry hover:bg-pinky-light/50 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+                <!-- Step 1: Items -->
+                <div id="cart-items-container" class="space-y-2.5"></div>
+
+                <!-- Step 2: Multi-Method Checkout Screen -->
+                <div id="checkout-screen" class="hidden space-y-4 pt-3 border-t border-pinky-light/60">
+                    <!-- Payment Methods Grid (12 methods inspired by reference screens) -->
+                    <div class="bg-white p-4 rounded-2xl border border-pinky-light/70 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-black text-berry">طريقة الدفع</h4>
+                            <span id="selected-method-fee-badge" class="px-2.5 py-0.5 rounded-full bg-cream-dark text-pinky-dark text-[10px] font-black">رسوم 0%</span>
+                        </div>
+                        <div id="payment-methods-grid" class="grid grid-cols-2 gap-2"></div>
+                    </div>
+
+                    <!-- Transfer Details & Instant USSD Copy -->
+                    <div id="transfer-details-box" class="bg-white p-4 rounded-2xl border border-pinky-light/70 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-berry">بيانات التحويل</span>
+                            <span id="transfer-limit-badge" class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-extrabold">تحويل مباشر</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-cream border border-pinky-light/60">
+                            <div class="min-w-0">
+                                <span id="transfer-target-label" class="block text-[10px] font-bold text-berry/60">رقم الهاتف</span>
+                                <span id="transfer-target-value" dir="ltr" class="block text-sm font-black text-berry truncate">0930122592</span>
+                            </div>
+                            <button type="button" onclick="copyText(document.getElementById('transfer-target-value').textContent, 'تم نسخ رقم التحويل')" class="px-3 py-1.5 rounded-lg bg-berry text-white text-[11px] font-black shrink-0">نسخ</button>
+                        </div>
+                        <div id="ussd-code-wrap" class="flex items-center justify-between gap-2 p-3 rounded-xl bg-cream-dark border border-pinky-light">
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-bold text-berry/60">كود التحويل الفوري</span>
+                                <span id="transfer-ussd-value" dir="ltr" class="block text-xs font-black text-berry break-all">*122*0930122592*0*1#</span>
+                            </div>
+                            <button type="button" onclick="copyText(document.getElementById('transfer-ussd-value').textContent, 'تم نسخ كود التحويل')" class="px-3 py-1.5 rounded-lg bg-pinky-dark text-white text-[11px] font-black shrink-0">نسخ</button>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-berry/75 mb-1">رقم المُرسِل (الرقم المحوّل منه)</label>
+                            <input id="checkout-sender-phone" type="text" dir="ltr" placeholder="+218 092 123 4567" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-pinky-light text-xs font-bold text-berry outline-none text-right">
+                        </div>
+                    </div>
+
+                    <!-- Receipt Upload -->
+                    <div class="bg-white p-4 rounded-2xl border border-pinky-light/70 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-berry">إيصال التحويل <span class="text-rose-600">*</span></span>
+                            <span class="text-[10px] font-bold text-berry/55">JPG, PNG — max 5MB</span>
+                        </div>
+                        <label class="block cursor-pointer p-4 rounded-2xl border-2 border-dashed border-pinky-light hover:border-pinky-dark bg-cream text-center transition-colors">
+                            <input id="checkout-receipt-file" type="file" accept="image/jpeg,image/png,image/*" class="hidden" onchange="handleReceiptFile(event)">
+                            <span id="receipt-file-label" class="text-xs font-extrabold text-berry">اضغط لرفع صورة الإيصال</span>
+                        </label>
+                    </div>
+
+                    <!-- Contact Confirmation -->
+                    <div class="bg-white p-4 rounded-2xl border border-pinky-light/70 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-black text-berry">تأكيد بيانات التواصل</h4>
+                            <span class="text-[10px] font-black text-rose-600">(مطلوب)</span>
+                        </div>
+                        <input id="checkout-full-name" type="text" placeholder="الاسم الكامل" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-pinky-light text-xs font-bold text-berry outline-none">
+                        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-cream border border-pinky-light">
+                            <span class="text-xs font-black text-berry shrink-0">+218</span>
+                            <input id="checkout-contact-phone" type="text" dir="ltr" placeholder="093 012 2592" class="w-full bg-transparent text-xs font-bold text-berry outline-none text-right">
+                        </div>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="bg-white p-4 rounded-2xl border border-pinky-light/70 space-y-2 text-xs">
+                        <h4 class="font-black text-berry mb-1">ملخص الطلب</h4>
+                        <div id="checkout-summary-items" class="space-y-1.5 pb-2 border-b border-pinky-light/50"></div>
+                        <div class="flex justify-between font-bold text-berry/75"><span>قيمة المنتجات</span><span id="summary-subtotal">0 د.ل</span></div>
+                        <div class="flex justify-between font-bold text-berry/75"><span>رسوم طريقة الدفع</span><span id="summary-fee">0 د.ل</span></div>
+                        <div class="flex justify-between text-sm font-black text-berry pt-1 border-t border-pinky-light/50"><span>الإجمالي المستحق</span><span id="summary-total">0 د.ل</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-5 bg-white border-t border-pinky-light/60 space-y-2.5">
+                <button type="button" id="proceed-checkout-btn" onclick="proceedToCheckout()" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-berry to-pinky-dark text-white font-black text-sm shadow-soft hover:shadow-hover disabled:opacity-50">
+                    متابعة إلى الدفع
+                </button>
+                <button type="button" id="confirm-whatsapp-btn" onclick="confirmOrderAndSendWhatsApp()" class="hidden w-full py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#1FB858] text-white font-black text-sm shadow-soft flex items-center justify-center gap-2">
+                    <span>تأكيد الطلب وإرسال عبر واتساب</span>
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- AUTH MODAL (Mandatory Account Gate) -->
+    <div id="auth-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-berry-dark/55 backdrop-blur-sm" onclick="closeAuthModal()"></div>
+        <div class="relative bg-cream w-full max-w-md rounded-3xl shadow-2xl border border-pinky-light p-6 space-y-4 animate-fade-up">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-black text-berry">تسجيل الدخول / إنشاء حساب</h3>
+                    <p class="text-xs font-semibold text-berry/65">إجباري قبل إتمام الدفع لحفظ طلباتك وتتبعها</p>
+                </div>
+                <button type="button" onclick="closeAuthModal()" class="w-8 h-8 rounded-xl bg-white text-berry font-black">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-cream-dark rounded-2xl border border-pinky-light/60">
+                <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-black bg-berry text-white">إنشاء حساب</button>
+                <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs font-black text-berry">تسجيل دخول</button>
+            </div>
+            <div id="auth-register-fields" class="space-y-3">
+                <input id="auth-name" type="text" placeholder="الاسم الكامل" class="w-full px-4 py-2.5 rounded-xl bg-white border border-pinky-light text-xs font-bold text-berry outline-none">
+                <input id="auth-phone-reg" type="text" dir="ltr" placeholder="رقم الهاتف (+218 09xxxxxxxx)" class="w-full px-4 py-2.5 rounded-xl bg-white border border-pinky-light text-xs font-bold text-berry outline-none text-right">
+                <input id="auth-pass-reg" type="password" placeholder="كلمة المرور" class="w-full px-4 py-2.5 rounded-xl bg-white border border-pinky-light text-xs font-bold text-berry outline-none">
+                <button type="button" onclick="submitAuth('register')" class="w-full py-3 rounded-xl bg-gradient-to-l from-berry to-pinky-dark text-white text-xs font-black">إنشاء الحساب والمتابعة</button>
+            </div>
+            <div id="auth-login-fields" class="hidden space-y-3">
+                <input id="auth-phone-login" type="text" dir="ltr" placeholder="رقم الهاتف المسجّل" class="w-full px-4 py-2.5 rounded-xl bg-white border border-pinky-light text-xs font-bold text-berry outline-none text-right">
+                <input id="auth-pass-login" type="password" placeholder="كلمة المرور" class="w-full px-4 py-2.5 rounded-xl bg-white border border-pinky-light text-xs font-bold text-berry outline-none">
+                <button type="button" onclick="submitAuth('login')" class="w-full py-3 rounded-xl bg-gradient-to-l from-berry to-pinky-dark text-white text-xs font-black">دخول والمتابعة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STORE SETTINGS MODAL -->
+    <div id="settings-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-berry-dark/50 backdrop-blur-sm" onclick="closeSettingsModal()"></div>
+        <div class="relative bg-cream w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl border border-pinky-light flex flex-col overflow-hidden animate-fade-up">
+            <div class="p-4 sm:p-5 bg-white border-b border-pinky-light/60 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-black text-berry">إعدادات متجر لافين ستور</h3>
+                    <p class="text-xs font-bold text-berry/60">الشعار، أرقام التحويل، صور الخدمات، والنسخ الاحتياطي JSON</p>
+                </div>
+                <button type="button" onclick="closeSettingsModal()" class="w-9 h-9 rounded-xl bg-cream-dark text-berry font-black">✕</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+                <div class="bg-white p-4 rounded-2xl border border-pinky-light/50 flex items-center gap-4">
+                    <div class="store-logo-slot w-16 h-16 rounded-2xl overflow-hidden border border-pinky-light shrink-0"></div>
+                    <div class="space-y-2">
+                        <p class="text-xs font-extrabold text-berry">شعار المتجر</p>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="cursor-pointer px-3.5 py-1.5 rounded-xl bg-pinky-dark text-white text-xs font-black">رفع شعار<input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)"></label>
+                            <button type="button" onclick="resetLogo()" class="px-3 py-1.5 rounded-xl bg-cream-dark border border-pinky-light text-berry text-xs font-bold">افتراضي</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-pinky-light/50 space-y-3">
+                    <h4 class="font-extrabold text-berry text-sm">أرقام التحويل والتواصل</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="setting-whatsapp" type="text" dir="ltr" placeholder="واتساب 218..." class="px-3 py-2 rounded-xl bg-cream border border-pinky-light text-xs font-bold text-berry text-right">
+                        <input id="setting-almadar" type="text" dir="ltr" placeholder="المدار" class="px-3 py-2 rounded-xl bg-cream border border-pinky-light text-xs font-bold text-berry text-right">
+                        <input id="setting-libyana" type="text" dir="ltr" placeholder="ليبيانا" class="px-3 py-2 rounded-xl bg-cream border border-pinky-light text-xs font-bold text-berry text-right">
+                        <input id="setting-bank" type="text" placeholder="حساب مصرفي" class="px-3 py-2 rounded-xl bg-cream border border-pinky-light text-xs font-bold text-berry">
+                    </div>
+                    <button type="button" onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-berry text-white text-xs font-black">حفظ الإعدادات</button>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-pinky-light/50 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="font-extrabold text-berry text-sm">الخدمات والصور والنسخ الاحتياطي</h4>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="exportStoreBackup()" class="px-2.5 py-1 rounded-lg bg-cream-dark border border-pinky-light text-berry text-[11px] font-extrabold">تصدير JSON</button>
+                            <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-cream-dark border border-pinky-light text-berry text-[11px] font-extrabold">استيراد JSON<input type="file" accept="application/json,.json" class="hidden" onchange="importStoreBackup(event)"></label>
+                            <button type="button" onclick="resetProducts()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-extrabold">استعادة</button>
+                        </div>
+                    </div>
+                    <div id="settings-products-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_LOGO_SVG = `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lvBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FCE7EE"/><stop offset="55%" stop-color="#E899B0"/><stop offset="100%" stop-color="#7A3D54"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#lvBg)"/><path d="M60 22l5.5 11L78 28l-4 13H46l-4-13 12.5 5z" fill="#fff"/><text x="60" y="76" text-anchor="middle" fill="#421B2A" font-size="34" font-weight="900" font-family="Georgia, serif">LV</text><text x="60" y="96" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" letter-spacing="1.5">LAVIN</text></svg>`;
+
+        const BRAND_ICONS = {
+            googleplay: `<svg viewBox="0 0 48 48" class="w-full h-full"><rect width="48" height="48" rx="14" fill="#F8FAFC"/><path d="M14 11.5l20 12.5-20 12.5z" fill="#10B981"/><path d="M14 11.5l11.5 12.5L14 36.5z" fill="#0EA5E9"/><path d="M14 36.5l11.5-12.5L34 24z" fill="#F43F5E"/><path d="M14 11.5L34 24l-8.5 0z" fill="#FBBF24" opacity="0.85"/></svg>`,
+            canva: `<svg viewBox="0 0 48 48" class="w-full h-full"><defs><linearGradient id="cnvBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00D4E0"/><stop offset="100%" stop-color="#9333EA"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#cnvBg)"/><text x="24" y="28" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">Canva</text></svg>`,
+            gemini: `<svg viewBox="0 0 48 48" class="w-full h-full"><rect width="48" height="48" rx="14" fill="#0B0F1A"/><path d="M24 10c1.5 8.5 5.5 12.5 14 14-8.5 1.5-12.5 5.5-14 14-1.5-8.5-5.5-12.5-14-14 8.5-1.5 12.5-5.5 14-14z" fill="#38BDF8"/></svg>`,
+            freefire: `<svg viewBox="0 0 48 48" class="w-full h-full"><rect width="48" height="48" rx="14" fill="#191311"/><path d="M24 9.5c4.3 5.2 8.5 9.6 8.5 15.6a8.5 8.5 0 11-17 0c0-3.3 1.6-6.4 3.8-9 .5 2.1 1.6 3.7 3.2 4.3-.4-3.7.2-7.3 1.5-10.9z" fill="#FF6B00"/></svg>`,
+            fortnite: `<svg viewBox="0 0 48 48" class="w-full h-full"><rect width="48" height="48" rx="14" fill="#1D1B5E"/><text x="24" y="28.5" text-anchor="middle" fill="#FDE047" font-size="18" font-weight="900">F</text></svg>`,
+            playstation: `<svg viewBox="0 0 48 48" class="w-full h-full"><rect width="48" height="48" rx="14" fill="#003791"/><path d="M22 13v22l4.2-1.6V17.6c0-1.4 2-1.4 2 0v6.6c4.2 1 7.2-1.2 7.2-4.8S32.2 13 22 13z" fill="#fff"/></svg>`,
+            itunes: `<svg viewBox="0 0 48 48" class="w-full h-full"><rect width="48" height="48" rx="14" fill="#DB2777"/><path d="M19.5 31V16.5l13.5-3v14.5" fill="none" stroke="#fff" stroke-width="2.8"/><circle cx="16.8" cy="31" r="3.3" fill="#fff"/><circle cx="30.3" cy="28" r="3.3" fill="#fff"/></svg>`,
+            claude: `<svg viewBox="0 0 48 48" class="w-full h-full"><rect width="48" height="48" rx="14" fill="#1C1410"/><circle cx="24" cy="24" r="11" fill="#F97316"/><text x="24" y="28" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">C</text></svg>`,
+            roblox: `<svg viewBox="0 0 48 48" class="w-full h-full"><rect width="48" height="48" rx="14" fill="#111827"/><rect x="14" y="14" width="20" height="20" rx="3" transform="rotate(12 24 24)" fill="none" stroke="#fff" stroke-width="4"/></svg>`,
+            netflix: `<svg viewBox="0 0 48 48" class="w-full h-full"><rect width="48" height="48" rx="14" fill="#09090B"/><path d="M14.5 10.5h5.4l13.6 27h-5.4z" fill="#E50914"/></svg>`,
+            spotify: `<svg viewBox="0 0 48 48" class="w-full h-full"><rect width="48" height="48" rx="14" fill="#101412"/><circle cx="24" cy="24" r="13" fill="#1ED760"/></svg>`
+        };
+
+        const CATEGORIES = [
+            { id: 'all', name: 'كل الأقسام', subtitle: 'جميع الاشتراكات والبطاقات مرتبة داخل أقسامها' },
+            { id: 'ai_apps', name: 'الذكاء الاصطناعي والتصميم', subtitle: 'Google Gemini، Claude، Canva Pro' },
+            { id: 'cards', name: 'بطاقات الهدايا والمتاجر', subtitle: 'Google Play، Apple & iTunes، PlayStation' },
+            { id: 'games', name: 'شحن الألعاب والعملات', subtitle: 'Free Fire، Fortnite، Roblox' },
+            { id: 'streaming', name: 'منصات المشاهدة والموسيقى', subtitle: 'Netflix، Spotify' }
+        ];
+
+        const DEFAULT_PRODUCTS = [
+            { id: 'p_gplay', name: 'بطاقة Google Play $10', price: 68, category: 'cards', icon: 'googleplay', imageDataUrl: '', desc: 'كود شحن فوري لمتجر جوجل بلاي', badge: 'الأكثر طلباً' },
+            { id: 'p_itunes', name: 'بطاقة Apple & iTunes $10', price: 69, category: 'cards', icon: 'itunes', imageDataUrl: '', desc: 'بطاقة آبل وآيتونز تسليم فوري', badge: 'تسليم فوري' },
+            { id: 'p_ps', name: 'بطاقة PlayStation $10', price: 70, category: 'cards', icon: 'playstation', imageDataUrl: '', desc: 'رصيد بلايستيشن ستور مضمون', badge: '' },
+            { id: 'p_canva', name: 'Canva Pro - سنة', price: 35, category: 'ai_apps', icon: 'canva', imageDataUrl: '', desc: 'كل أدوات التصميم والقوالب الاحترافية', badge: 'عرض خاص' },
+            { id: 'p_gemini', name: 'Google Gemini Advanced', price: 95, category: 'ai_apps', icon: 'gemini', imageDataUrl: '', desc: 'اشتراك ذكاء اصطناعي متقدم + مساحة سحابية', badge: 'جديد' },
+            { id: 'p_claude', name: 'Claude Pro - شهر', price: 110, category: 'ai_apps', icon: 'claude', imageDataUrl: '', desc: 'اشتراك Claude للبرمجة والكتابة والتحليل', badge: 'مميز' },
+            { id: 'p_ff', name: 'Free Fire 520 Diamonds', price: 38, category: 'games', icon: 'freefire', imageDataUrl: '', desc: 'شحن جواهر فري فاير بالـ ID', badge: '' },
+            { id: 'p_fn', name: 'Fortnite Gift Card 1000 V-Bucks', price: 52, category: 'games', icon: 'fortnite', imageDataUrl: '', desc: 'بطاقة فورتنايت رسمية سريعة', badge: '' },
+            { id: 'p_rbx', name: 'Roblox Gift Card $10', price: 66, category: 'games', icon: 'roblox', imageDataUrl: '', desc: 'بطاقة روبلوكس شحن فوري', badge: '' },
+            { id: 'p_nf', name: 'Netflix 4K - شهر', price: 25, category: 'streaming', icon: 'netflix', imageDataUrl: '', desc: 'ملف خاص جودة 4K Ultra HD', badge: '' },
+            { id: 'p_sp', name: 'Spotify Premium - شهر', price: 18, category: 'streaming', icon: 'spotify', imageDataUrl: '', desc: 'استماع بدون إعلانات', badge: '' }
+        ];
+
+        const PAYMENT_METHODS = [
+            { id: 'almadar', name: 'المدار', subtitle: 'محفظة / رصيد المدار', feePct: 0, limit: 'تحويل مباشر', targetLabel: 'رقم المدار', targetKey: 'almadar', ussd: (t, amt) => `*122*${t}*${amt}*1#` },
+            { id: 'libyana', name: 'ليبيانا', subtitle: 'محفظة / رصيد ليبيانا', feePct: 0, limit: 'الحد: LYD 50', targetLabel: 'رقم ليبيانا', targetKey: 'libyana', ussd: (t, amt) => `*122*${t}*${amt}*1#` },
+            { id: 'bank', name: 'تحويل بنكي', subtitle: 'رسوم طريقة الدفع 0%', feePct: 0, limit: 'حساب مصرفي', targetLabel: 'بيانات الحساب', targetKey: 'bank', ussd: null },
+            { id: 'lypay', name: 'لي باي LYPay', subtitle: 'رسوم طريقة الدفع 0%', feePct: 0, limit: 'فوري', targetLabel: 'رقم المدار', targetKey: 'almadar', ussd: null },
+            { id: 'onepay', name: 'وان باي OnePay', subtitle: 'رسوم طريقة الدفع 0%', feePct: 0, limit: 'فوري', targetLabel: 'رقم ليبيانا', targetKey: 'libyana', ussd: null },
+            { id: 'usdt', name: 'USDT', subtitle: 'ادفع بتيثر USDT', feePct: 0, limit: 'TRC20', targetLabel: 'محفظة المتجر', targetKey: 'almadar', ussd: null },
+            { id: 'card', name: 'البطاقة المصرفية', subtitle: 'رسوم طريقة الدفع 1.5%', feePct: 1.5, limit: 'إلكتروني', targetLabel: 'مرجع التحويل', targetKey: 'bank', ussd: null },
+            { id: 'edfali', name: 'ادفعلي', subtitle: 'رسوم طريقة الدفع 2.0%', feePct: 2.0, limit: 'إلكتروني', targetLabel: 'رقم المدار', targetKey: 'almadar', ussd: null },
+            { id: 'masrify', name: 'مصرفي باي', subtitle: 'رسوم طريقة الدفع 2.5%', feePct: 2.5, limit: 'إلكتروني', targetLabel: 'بيانات الحساب', targetKey: 'bank', ussd: null },
+            { id: 'yusr', name: 'يسر باي', subtitle: 'رسوم طريقة الدفع 2.5%', feePct: 2.5, limit: 'إلكتروني', targetLabel: 'بيانات الحساب', targetKey: 'bank', ussd: null },
+            { id: 'sahara', name: 'صحاري باي', subtitle: 'رسوم طريقة الدفع 2.5%', feePct: 2.5, limit: 'إلكتروني', targetLabel: 'بيانات الحساب', targetKey: 'bank', ussd: null },
+            { id: 'moobi', name: 'موبي كاش', subtitle: 'رسوم طريقة الدفع 2.5%', feePct: 2.5, limit: 'إلكتروني', targetLabel: 'رقم ليبيانا', targetKey: 'libyana', ussd: null }
+        ];
+
+        const DEFAULT_SETTINGS = {
+            whatsapp: '218930122592',
+            almadar: '0930122592',
+            libyana: '0943939678',
+            bank: 'مصرف الاتحاد الوطني - 0000-0000-0000',
+            facebook: 'https://facebook.com',
+            tiktok: 'https://tiktok.com',
+            logoDataUrl: ''
+        };
+
+        let storeSettings = { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem('lavin_settings_v9') || 'null') || {}) };
+        let products = JSON.parse(localStorage.getItem('lavin_products_v9') || 'null') || [...DEFAULT_PRODUCTS];
+        let cart = JSON.parse(localStorage.getItem('lavin_cart_v9') || '[]') || [];
+        let currentUser = JSON.parse(localStorage.getItem('lavin_user_v9') || 'null');
+        let orders = JSON.parse(localStorage.getItem('lavin_orders_v9') || '[]') || [];
+        let activeCategory = 'all';
+        let selectedMethodId = 'almadar';
+        let checkoutStep = 'cart'; // 'cart' | 'checkout'
+        let receiptDataName = '';
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden'); toast.classList.add('flex');
+            clearTimeout(window._t);
+            window._t = setTimeout(() => { toast.classList.add('hidden'); toast.classList.remove('flex'); }, 2400);
+        }
+
+        function copyText(text, msg) {
+            const ta = document.createElement('textarea');
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            document.execCommand('copy'); document.body.removeChild(ta);
+            showToast(msg);
+        }
+
+        function applyStoreLogo() {
+            document.querySelectorAll('.store-logo-slot').forEach(el => {
+                el.innerHTML = storeSettings.logoDataUrl
+                    ? `<img src="${storeSettings.logoDataUrl}" alt="شعار لافين ستور" class="w-full h-full object-cover">`
+                    : DEFAULT_LOGO_SVG;
+            });
+            const wa = (storeSettings.whatsapp || '218930122592').replace(/\D/g, '');
+            document.getElementById('footer-wa-link').href = `https://wa.me/${wa}`;
+            document.getElementById('account-support-wa').href = `https://wa.me/${wa}`;
+            document.getElementById('footer-fb-link').href = storeSettings.facebook || 'https://facebook.com';
+            document.getElementById('footer-tt-link').href = storeSettings.tiktok || 'https://tiktok.com';
+        }
+
+        function renderProductMedia(prod, cls = 'w-14 h-14 rounded-2xl') {
+            const svg = BRAND_ICONS[prod.icon] || BRAND_ICONS.googleplay;
+            if (prod.imageDataUrl) {
+                return `<div class="${cls} overflow-hidden border border-pinky-light/60 bg-white shrink-0"><img src="${prod.imageDataUrl}" alt="${prod.name}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML=BRAND_ICONS.googleplay"></div>`;
+            }
+            return `<div class="${cls} overflow-hidden shrink-0">${svg}</div>`;
+        }
+
+        function switchView(view) {
+            ['store', 'account', 'orders'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+                const btn = document.getElementById(`nav-${v}`);
+                btn.className = `nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-black transition-all ${v === view ? 'bg-berry text-white shadow-sm' : 'text-berry hover:bg-cream-dark'}`;
+            });
+            if (view === 'account') renderAccountView();
+            if (view === 'orders') renderOrdersView();
+        }
+
+        function renderCategories() {
+            document.getElementById('total-services-badge').textContent = `${products.length} خدمة`;
+            document.getElementById('category-tabs').innerHTML = CATEGORIES.map(cat => {
+                const active = activeCategory === cat.id;
+                const count = cat.id === 'all' ? products.length : products.filter(p => p.category === cat.id).length;
+                return `<button type="button" onclick="setCategory('${cat.id}')" class="text-right p-3.5 rounded-2xl border transition-all flex flex-col justify-between gap-2 min-w-[180px] ${active ? 'bg-gradient-to-bl from-berry to-pinky-dark text-white border-berry shadow-hover' : 'bg-white text-berry border-pinky-light/70 hover:bg-cream-dark'}">
+                    <div class="flex items-center justify-between"><span class="text-xs font-black">${cat.name}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-black ${active ? 'bg-white text-berry' : 'bg-cream-dark text-berry'}">${count}</span></div>
+                    <span class="text-[10px] font-semibold ${active ? 'text-white/85' : 'text-berry/60'}">${active ? 'معروض الآن' : 'اضغط للعرض'}</span>
+                </button>`;
+            }).join('');
+        }
+
+        function setCategory(id) {
+            activeCategory = id;
+            renderCategories();
+            renderProducts();
+            document.getElementById('selected-category-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function resetSearchAndCategory() {
+            document.getElementById('search-input').value = '';
+            activeCategory = 'all';
+            renderCategories(); renderProducts();
+        }
+
+        function renderProducts() {
+            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const catObj = CATEGORIES.find(c => c.id === activeCategory) || CATEGORIES[0];
+            document.getElementById('active-category-title').textContent = catObj.name;
+            document.getElementById('active-category-subtitle').textContent = catObj.subtitle;
+            document.getElementById('show-all-categories-btn').classList.toggle('hidden', activeCategory === 'all' && !q);
+
+            const secs = CATEGORIES.filter(c => c.id !== 'all' && (activeCategory === 'all' || c.id === activeCategory));
+            let total = 0;
+            const html = secs.map(cat => {
+                const items = products.filter(p => p.category === cat.id && (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)));
+                if (!items.length) return '';
+                total += items.length;
+                const cards = items.map(prod => `
+                    <article class="bg-white rounded-2xl border border-pinky-light/70 p-4 flex flex-col justify-between shadow-sm hover:shadow-hover transition-all">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                ${renderProductMedia(prod, 'w-14 h-14 rounded-2xl')}
+                                ${prod.badge ? `<span class="px-2.5 py-1 rounded-full bg-cream-dark text-pinky-dark text-[10px] font-black">${prod.badge}</span>` : ''}
+                            </div>
+                            <h4 class="text-sm font-black text-berry mb-1">${prod.name}</h4>
+                            <p class="text-xs font-semibold text-berry/65 mb-4">${prod.desc}</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-pinky-light/40">
+                            <span class="text-base font-black text-berry">${prod.price} <span class="text-xs text-pinky-dark">د.ل</span></span>
+                            <button type="button" onclick="addToCart('${prod.id}')" class="px-3.5 py-2 rounded-xl bg-gradient-to-l from-berry to-pinky-dark text-white text-xs font-black">أضف للسلة</button>
+                        </div>
+                    </article>`).join('');
+                return activeCategory !== 'all'
+                    ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 animate-fade-up">${cards}</div>`
+                    : `<div class="bg-cream/80 rounded-2xl border border-pinky-light/60 p-4 sm:p-5"><div class="flex items-center justify-between pb-3 mb-4 border-b border-pinky-light/50"><h4 class="text-base font-black text-berry">${cat.name}</h4><button type="button" onclick="setCategory('${cat.id}')" class="px-3 py-1 rounded-full bg-white border border-pinky-light text-xs font-extrabold text-berry">${items.length} باقة • عرض</button></div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">${cards}</div></div>`;
+            }).join('');
+
+            document.getElementById('active-category-count').textContent = `${total} باقة`;
+            document.getElementById('sections-container').innerHTML = html;
+            document.getElementById('empty-state').classList.toggle('hidden', total > 0);
+        }
+
+        function openCart() {
+            checkoutStep = 'cart';
+            document.getElementById('cart-overlay').classList.remove('hidden');
+            renderCartDrawer();
+        }
+        function closeCart() { document.getElementById('cart-overlay').classList.add('hidden'); }
+
+        function addToCart(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            const ex = cart.find(x => x.id === id);
+            if (ex) ex.qty += 1;
+            else cart.push({ id: p.id, name: p.name, price: p.price, icon: p.icon, imageDataUrl: p.imageDataUrl || '', qty: 1 });
+            localStorage.setItem('lavin_cart_v9', JSON.stringify(cart));
+            renderCartDrawer();
+            showToast(`تمت إضافة "${p.name}"`);
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(x => x.id === id);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+            localStorage.setItem('lavin_cart_v9', JSON.stringify(cart));
+            renderCartDrawer();
+        }
+
+        function proceedToCheckout() {
+            if (!cart.length) return;
+            if (!currentUser) {
+                openAuthModal();
+                showToast('سجّل حسابك أولاً لإتمام الدفع');
+                return;
+            }
+            checkoutStep = 'checkout';
+            document.getElementById('checkout-full-name').value = currentUser.name || '';
+            document.getElementById('checkout-contact-phone').value = currentUser.phone || '';
+            renderCartDrawer();
+        }
+
+        function renderCartDrawer() {
+            const qty = cart.reduce((s, i) => s + i.qty, 0);
+            const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            document.getElementById('cart-count-badge').textContent = qty;
+            document.getElementById('cart-subtitle').textContent = `${qty} عناصر مضافة`;
+
+            const itemsBox = document.getElementById('cart-items-container');
+            if (!cart.length) {
+                itemsBox.innerHTML = `<div class="text-center py-10 bg-white rounded-2xl border border-pinky-light/60 text-xs font-bold text-berry/65">السلة فارغة حالياً</div>`;
+                document.getElementById('checkout-screen').classList.add('hidden');
+                document.getElementById('proceed-checkout-btn').disabled = true;
+                document.getElementById('confirm-whatsapp-btn').classList.add('hidden');
+                return;
+            }
+
+            document.getElementById('proceed-checkout-btn').disabled = false;
+            itemsBox.innerHTML = cart.map(i => `<div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-pinky-light/60">${renderProductMedia(i, 'w-11 h-11 rounded-xl')}<div class="min-w-0 flex-1"><p class="text-xs font-black text-berry truncate">${i.name}</p><p class="text-[11px] font-bold text-pinky-dark">${i.price * i.qty} د.ل</p></div><div class="flex items-center gap-1"><button type="button" onclick="changeQty('${i.id}',-1)" class="w-7 h-7 rounded-lg bg-cream-dark font-black text-xs">-</button><span class="w-5 text-center text-xs font-black">${i.qty}</span><button type="button" onclick="changeQty('${i.id}',1)" class="w-7 h-7 rounded-lg bg-cream-dark font-black text-xs">+</button></div></div>`).join('');
+
+            const isCheckout = checkoutStep === 'checkout';
+            document.getElementById('checkout-screen').classList.toggle('hidden', !isCheckout);
+            document.getElementById('proceed-checkout-btn').classList.toggle('hidden', isCheckout);
+            document.getElementById('confirm-whatsapp-btn').classList.toggle('hidden', !isCheckout);
+            document.getElementById('cart-drawer-title').textContent = isCheckout ? 'إتمام الدفع وتأكيد الطلب' : 'سلة المشتريات';
+
+            if (isCheckout) renderPaymentGrid(subtotal);
+        }
+
+        function renderPaymentGrid(subtotal) {
+            const grid = document.getElementById('payment-methods-grid');
+            grid.innerHTML = PAYMENT_METHODS.map(m => {
+                const active = m.id === selectedMethodId;
+                return `<button type="button" onclick="selectPaymentMethod('${m.id}')" class="p-2.5 rounded-xl border text-right transition-all ${active ? 'border-2 border-pinky-dark bg-cream-dark shadow-sm' : 'border-pinky-light/70 bg-white'}">
+                    <div class="flex items-center justify-between"><span class="text-xs font-black text-berry">${m.name}</span>${active ? '<span class="w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] flex items-center justify-center">✓</span>' : ''}</div>
+                    <span class="block text-[10px] font-semibold text-berry/60 mt-0.5">${m.subtitle}</span>
+                </button>`;
+            }).join('');
+
+            const method = PAYMENT_METHODS.find(m => m.id === selectedMethodId) || PAYMENT_METHODS[0];
+            const fee = +(subtotal * (method.feePct / 100)).toFixed(2);
+            const total = +(subtotal + fee).toFixed(2);
+
+            document.getElementById('selected-method-fee-badge').textContent = `رسوم طريقة الدفع ${method.feePct}%`;
+            document.getElementById('transfer-limit-badge').textContent = method.limit;
+            document.getElementById('transfer-target-label').textContent = method.targetLabel;
+            const targetVal = storeSettings[method.targetKey] || storeSettings.almadar;
+            document.getElementById('transfer-target-value').textContent = targetVal;
+
+            const ussdWrap = document.getElementById('ussd-code-wrap');
+            if (method.ussd) {
+                ussdWrap.classList.remove('hidden');
+                document.getElementById('transfer-ussd-value').textContent = method.ussd(targetVal, Math.round(total * 1000));
+            } else {
+                ussdWrap.classList.add('hidden');
+            }
+
+            document.getElementById('checkout-summary-items').innerHTML = cart.map(i => `<div class="flex justify-between font-bold text-berry"><span>${i.name} × ${i.qty}</span><span>${i.price * i.qty} د.ل</span></div>`).join('');
+            document.getElementById('summary-subtotal').textContent = `${subtotal} د.ل`;
+            document.getElementById('summary-fee').textContent = `${fee} د.ل`;
+            document.getElementById('summary-total').textContent = `${total} د.ل`;
+        }
+
+        function selectPaymentMethod(id) {
+            selectedMethodId = id;
+            const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            renderPaymentGrid(subtotal);
+        }
+
+        function handleReceiptFile(e) {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            receiptDataName = f.name;
+            document.getElementById('receipt-file-label').textContent = `تم إرفاق: ${f.name}`;
+        }
+
+        function confirmOrderAndSendWhatsApp() {
+            const fullName = document.getElementById('checkout-full-name').value.trim();
+            const phone = document.getElementById('checkout-contact-phone').value.trim();
+            const sender = document.getElementById('checkout-sender-phone').value.trim() || phone;
+            if (!fullName || !phone) { showToast('أدخل الاسم الكامل ورقم الهاتف'); return; }
+            if (!receiptDataName) { showToast('يرجى رفع صورة إيصال التحويل'); return; }
+
+            const method = PAYMENT_METHODS.find(m => m.id === selectedMethodId) || PAYMENT_METHODS[0];
+            const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+            const fee = +(subtotal * (method.feePct / 100)).toFixed(2);
+            const total = +(subtotal + fee).toFixed(2);
+            const orderId = 'LV-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+
+            const order = {
+                id: orderId,
+                userPhone: currentUser.phone,
+                customerName: fullName,
+                contactPhone: phone,
+                senderPhone: sender,
+                methodName: method.name,
+                receiptName: receiptDataName,
+                items: cart.map(i => ({ name: i.name, qty: i.qty, price: i.price })),
+                total,
+                status: 'pending_verification',
+                createdAt: new Date().toLocaleString('ar-LY')
+            };
+
+            orders.unshift(order);
+            localStorage.setItem('lavin_orders_v9', JSON.stringify(orders));
+
+            const lines = cart.map(i => `• ${i.name} × ${i.qty} = ${i.price * i.qty} د.ل`).join('\n');
+            const msg = `✨ *طلب جديد - لافين ستور* ✨\n🧾 رقم الطلب: ${orderId}\n👤 الاسم: ${fullName}\n📱 الهاتف: +218 ${phone}\n💳 الدفع: ${method.name}\n📲 رقم المُرسِل: ${sender}\n🖼️ الإيصال: ${receiptDataName}\n\n${lines}\n\n💰 الإجمالي: ${total} د.ل`;
+            const wa = (storeSettings.whatsapp || '218930122592').replace(/\D/g, '');
+
+            cart = [];
+            receiptDataName = '';
+            document.getElementById('receipt-file-label').textContent = 'اضغط لرفع صورة الإيصال';
+            localStorage.setItem('lavin_cart_v9', JSON.stringify(cart));
+            closeCart();
+            renderCartDrawer();
+            switchView('orders');
+            window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function openAuthModal() {
+            const m = document.getElementById('auth-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeAuthModal() {
+            const m = document.getElementById('auth-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function switchAuthTab(tab) {
+            const reg = tab === 'register';
+            document.getElementById('auth-register-fields').classList.toggle('hidden', !reg);
+            document.getElementById('auth-login-fields').classList.toggle('hidden', reg);
+            document.getElementById('auth-tab-register').className = `py-2 rounded-xl text-xs font-black ${reg ? 'bg-berry text-white' : 'text-berry'}`;
+            document.getElementById('auth-tab-login').className = `py-2 rounded-xl text-xs font-black ${!reg ? 'bg-berry text-white' : 'text-berry'}`;
+        }
+        function submitAuth(mode) {
+            if (mode === 'register') {
+                const name = document.getElementById('auth-name').value.trim();
+                const phone = document.getElementById('auth-phone-reg').value.trim();
+                const pass = document.getElementById('auth-pass-reg').value.trim();
+                if (!name || !phone || !pass) { showToast('أكمل جميع حقول الحساب'); return; }
+                currentUser = { name, phone, wallet: 0 };
+            } else {
+                const phone = document.getElementById('auth-phone-login').value.trim();
+                const pass = document.getElementById('auth-pass-login').value.trim();
+                if (!phone || !pass) { showToast('أدخل رقم الهاتف وكلمة المرور'); return; }
+                currentUser = { name: currentUser?.name || 'زبون لافين ستور', phone, wallet: currentUser?.wallet || 0 };
+            }
+            localStorage.setItem('lavin_user_v9', JSON.stringify(currentUser));
+            closeAuthModal();
+            updateAccountHeader();
+            renderAccountView();
+            showToast('تم تسجيل الدخول بنجاح');
+            if (cart.length) proceedToCheckout();
+        }
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('lavin_user_v9');
+            updateAccountHeader();
+            renderAccountView();
+            showToast('تم تسجيل الخروج');
+        }
+        function updateAccountHeader() {
+            document.getElementById('header-account-label').textContent = currentUser ? currentUser.name.split(' ')[0] : 'حسابي';
+        }
+        function renderAccountView() {
+            const guest = document.getElementById('account-guest-card');
+            const prof = document.getElementById('account-profile-card');
+            if (!currentUser) { guest.classList.remove('hidden'); prof.classList.add('hidden'); return; }
+            guest.classList.add('hidden'); prof.classList.remove('hidden');
+            document.getElementById('profile-name').textContent = currentUser.name;
+            document.getElementById('profile-phone').textContent = `+218 ${currentUser.phone}`;
+            document.getElementById('profile-wallet').textContent = `${(currentUser.wallet || 0).toFixed(2)} د.ل`;
+            const userOrders = orders.filter(o => o.userPhone === currentUser.phone);
+            document.getElementById('profile-orders-count').textContent = userOrders.length;
+            document.getElementById('edit-profile-name').value = currentUser.name;
+            document.getElementById('edit-profile-phone').value = currentUser.phone;
+        }
+        function topUpWalletDemo() {
+            if (!currentUser) return;
+            currentUser.wallet = (currentUser.wallet || 0) + 50;
+            localStorage.setItem('lavin_user_v9', JSON.stringify(currentUser));
+            renderAccountView();
+            showToast('تم شحن المحفظة تجريبياً +50 د.ل');
+        }
+        function saveProfileChanges() {
+            if (!currentUser) return;
+            currentUser.name = document.getElementById('edit-profile-name').value.trim() || currentUser.name;
+            currentUser.phone = document.getElementById('edit-profile-phone').value.trim() || currentUser.phone;
+            localStorage.setItem('lavin_user_v9', JSON.stringify(currentUser));
+            updateAccountHeader(); renderAccountView();
+            showToast('تم حفظ بيانات الحساب');
+        }
+
+        const STATUS_MAP = {
+            pending_verification: { label: 'بانتظار تأكيد التحويل', cls: 'bg-amber-50 text-amber-800 border-amber-200', step: 1 },
+            activating: { label: 'جاري التفعيل', cls: 'bg-sky-50 text-sky-800 border-sky-200', step: 2 },
+            completed: { label: 'مكتمل', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200', step: 3 },
+            cancelled: { label: 'ملغي', cls: 'bg-rose-50 text-rose-800 border-rose-200', step: 0 }
+        };
+
+        function renderOrdersView() {
+            const box = document.getElementById('orders-list');
+            const list = currentUser ? orders.filter(o => o.userPhone === currentUser.phone) : orders;
+            if (!list.length) {
+                box.innerHTML = `<div class="bg-white rounded-3xl border border-pinky-light/70 p-8 text-center text-sm font-bold text-berry/65">لا توجد طلبات مسجلة بعد.</div>`;
+                return;
+            }
+            const wa = (storeSettings.whatsapp || '218930122592').replace(/\D/g, '');
+            box.innerHTML = list.map(o => {
+                const st = STATUS_MAP[o.status] || STATUS_MAP.pending_verification;
+                return `<div class="bg-white rounded-3xl border border-pinky-light/70 p-5 shadow-soft space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div><span class="text-sm font-black text-berry">${o.id}</span><span class="text-[11px] font-bold text-berry/60 mr-2">${o.createdAt}</span></div>
+                        <span class="px-3 py-1 rounded-full border text-xs font-black ${st.cls}">${st.label}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-[11px] font-extrabold text-center">
+                        <div class="p-2 rounded-xl ${st.step >= 1 ? 'bg-cream-dark text-berry' : 'bg-cream text-berry/40'}">1. استلام الإيصال</div>
+                        <div class="p-2 rounded-xl ${st.step >= 2 ? 'bg-cream-dark text-berry' : 'bg-cream text-berry/40'}">2. جاري التفعيل</div>
+                        <div class="p-2 rounded-xl ${st.step >= 3 ? 'bg-emerald-50 text-emerald-700' : 'bg-cream text-berry/40'}">3. مكتمل</div>
+                    </div>
+                    <div class="text-xs font-bold text-berry/80 space-y-1">${o.items.map(i => `<div>• ${i.name} × ${i.qty}</div>`).join('')}</div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-pinky-light/50">
+                        <span class="text-sm font-black text-berry">الإجمالي: ${o.total} د.ل (${o.methodName})</span>
+                        <div class="flex items-center gap-2">
+                            <a href="https://wa.me/${wa}?text=${encodeURIComponent(`متابعة طلب رقم ${o.id}`)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-[#25D366] text-white text-xs font-black">متابعة واتساب</a>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openSettingsModal() {
+            document.getElementById('setting-whatsapp').value = storeSettings.whatsapp;
+            document.getElementById('setting-almadar').value = storeSettings.almadar;
+            document.getElementById('setting-libyana').value = storeSettings.libyana;
+            document.getElementById('setting-bank').value = storeSettings.bank;
+            renderSettingsProductsList();
+            const m = document.getElementById('settings-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeSettingsModal() {
+            const m = document.getElementById('settings-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function saveSettings() {
+            storeSettings.whatsapp = document.getElementById('setting-whatsapp').value.trim() || DEFAULT_SETTINGS.whatsapp;
+            storeSettings.almadar = document.getElementById('setting-almadar').value.trim() || DEFAULT_SETTINGS.almadar;
+            storeSettings.libyana = document.getElementById('setting-libyana').value.trim() || DEFAULT_SETTINGS.libyana;
+            storeSettings.bank = document.getElementById('setting-bank').value.trim() || DEFAULT_SETTINGS.bank;
+            localStorage.setItem('lavin_settings_v9', JSON.stringify(storeSettings));
+            applyStoreLogo(); showToast('تم حفظ الإعدادات');
+        }
+        function handleLogoUpload(e) {
+            const f = e.target.files?.[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => { storeSettings.logoDataUrl = ev.target.result; localStorage.setItem('lavin_settings_v9', JSON.stringify(storeSettings)); applyStoreLogo(); showToast('تم تحديث الشعار'); };
+            r.readAsDataURL(f);
+        }
+        function resetLogo() { storeSettings.logoDataUrl = ''; localStorage.setItem('lavin_settings_v9', JSON.stringify(storeSettings)); applyStoreLogo(); }
+
+        function renderSettingsProductsList() {
+            document.getElementById('settings-products-list').innerHTML = products.map(p => `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-cream border border-pinky-light/50">
+                    <span class="text-xs font-black text-berry truncate">${p.name}</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <label class="cursor-pointer px-2 py-1 rounded-lg bg-white border border-pinky-light text-[10px] font-extrabold text-berry">صورة<input type="file" accept="image/*" class="hidden" onchange="uploadProductImg('${p.id}',event)"></label>
+                        <input type="number" value="${p.price}" onchange="updatePrice('${p.id}',this.value)" class="w-16 px-2 py-1 rounded-lg bg-white border border-pinky-light text-xs font-black text-center">
+                    </div>
+                </div>`).join('');
+        }
+        function uploadProductImg(id, e) {
+            const f = e.target.files?.[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                const p = products.find(x => x.id === id); if (!p) return;
+                p.imageDataUrl = ev.target.result;
+                localStorage.setItem('lavin_products_v9', JSON.stringify(products));
+                renderProducts(); renderSettingsProductsList(); showToast('تم إرفاق الصورة');
+            };
+            r.readAsDataURL(f);
+        }
+        function updatePrice(id, val) {
+            const p = products.find(x => x.id === id); const n = parseFloat(val);
+            if (!p || isNaN(n) || n <= 0) return;
+            p.price = n; localStorage.setItem('lavin_products_v9', JSON.stringify(products)); renderProducts();
+        }
+        function resetProducts() { products = [...DEFAULT_PRODUCTS]; localStorage.setItem('lavin_products_v9', JSON.stringify(products)); renderCategories(); renderProducts(); renderSettingsProductsList(); }
+        function exportStoreBackup() {
+            const blob = new Blob([JSON.stringify({ settings: storeSettings, products }, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lavin-store-backup.json'; a.click();
+        }
+        function importStoreBackup(e) {
+            const f = e.target.files?.[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                const d = JSON.parse(ev.target.result);
+                if (d.settings) { storeSettings = { ...DEFAULT_SETTINGS, ...d.settings }; localStorage.setItem('lavin_settings_v9', JSON.stringify(storeSettings)); }
+                if (Array.isArray(d.products)) { products = d.products; localStorage.setItem('lavin_products_v9', JSON.stringify(products)); }
+                applyStoreLogo(); renderCategories(); renderProducts(); renderSettingsProductsList(); showToast('تم الاستيراد');
+            };
+            r.readAsDataURL ? r.readAsText(f) : null;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyStoreLogo();
+            updateAccountHeader();
+            renderCategories();
+            renderProducts();
+            renderCartDrawer();
+            switchView('store');
+        });
+    </script>
+</body>
+</html>
